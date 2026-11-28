@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070d19">
+<title>JARVIS AI | Your Personal Assistant</title>
+
+<style>
+:root {
+  --bg:#070d19;
+  --panel:#101c30;
+  --blue:#168cff;
+  --cyan:#49dfff;
+  --text:#eff8ff;
+  --muted:#91a8c2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(ellipse at 25% 35%,#102e50,var(--bg) 65%);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+.app{max-width:1050px;margin:auto;padding:16px}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 5px;border-bottom:1px solid #23405e;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:43px;height:43px;border:2px solid var(--cyan);
+  color:var(--cyan);border-radius:50%;display:grid;
+  place-items:center;font-size:24px;
+  box-shadow:0 0 18px #49dfff66;
+}
+.brand h1{font-size:20px;letter-spacing:2px}
+.brand small{color:var(--muted);font-size:10px;letter-spacing:2px}
+.status{font-size:11px;color:#50e9a5}
+
+.main{
+  display:grid;grid-template-columns:0.9fr 1.1fr;
+  gap:17px;margin-top:20px;
+}
+.character-panel,.chat-panel{
+  background:#0c1829d9;border:1px solid #234766;
+  border-radius:22px;padding:16px;min-width:0;
+  box-shadow:0 12px 40px #0004;
+}
+.character-panel{text-align:center;overflow:hidden}
+.character-panel h2{font-size:21px;margin:10px}
+.character-panel p{font-size:12px;color:var(--muted)}
+.character{
+  width:100%;max-width:300px;margin:auto;
+  position:relative;
+}
+.character svg{width:100%;height:auto;overflow:visible}
+.character.talking svg{animation:talking .24s infinite alternate}
+.character.listening svg{filter:drop-shadow(0 0 15px #49dfff)}
+.character.thinking svg{animation:thinking 1.2s infinite ease-in-out}
+@keyframes talking{to{transform:translateY(-3px)}}
+@keyframes thinking{50%{transform:translateY(-7px) rotate(2deg)}}
+
+.reaction{
+  display:inline-block;padding:8px 15px;
+  background:#112c48;border:1px solid #28608a;
+  border-radius:30px;color:var(--cyan);
+  font-size:12px;margin:12px;
+}
+.info{
+  display:flex;justify-content:space-around;
+  gap:8px;margin-top:15px;flex-wrap:wrap;
+}
+.info span{
+  font-size:11px;color:var(--muted);
+  padding:10px;background:#12233a;border-radius:10px;
+}
+.chat-panel{display:flex;flex-direction:column}
+.chat-heading{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:5px 2px 15px;
+  border-bottom:1px solid #243e58;
+}
+.chat-heading h2{font-size:16px}
+.chat-heading small{color:var(--cyan);font-size:10px}
+#chat{
+  flex:1;min-height:290px;max-height:420px;
+  overflow-y:auto;padding:12px 2px;
+}
+.message{display:flex;margin:12px 0}
+.message.user{justify-content:flex-end}
+.bubble{
+  max-width:88%;padding:12px 15px;
+  border-radius:15px;background:#142941;
+  border:1px solid #294966;
+  font-size:13px;line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.user .bubble{background:#174c78}
+.composer{
+  display:flex;gap:8px;padding:10px;
+  border:1px solid #2c5273;border-radius:15px;
+  background:#101f33;
+}
+input{
+  flex:1;min-width:0;background:transparent;
+  border:0;outline:0;color:white;font-size:14px;
+}
+button{
+  cursor:pointer;border:1px solid #2d5579;
+  background:#142c47;color:white;
+  padding:11px 13px;border-radius:11px;
+}
+button:active{transform:scale(.95)}
+.send{background:linear-gradient(135deg,#138bd5,#315fff)}
+.tools{
+  display:flex;gap:8px;justify-content:center;
+  flex-wrap:wrap;margin-top:13px;
+}
+.tools button{font-size:11px}
+footer{text-align:center;color:#718ba6;font-size:10px;padding:20px}
+
+@media(max-width:650px){
+  .main{grid-template-columns:1fr}
+  .character{max-width:240px}
+  #chat{min-height:220px;max-height:330px}
+  .app{padding:11px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="brand">
+    <div class="logo">✦</div>
+    <div>
+      <h1>JARVIS AI</h1>
+      <small>PERSONAL INTELLIGENCE</small>
+    </div>
+  </div>
+  <div class="status">● ONLINE</div>
+</header>
+
+<main class="main">
+
+<section class="character-panel">
+  <div class="character" id="character">
+    <!-- Original animated anime-style SVG character -->
+    <svg viewBox="0 0 300 340" role="img"
+         aria-label="JARVIS anime boy character">
+      <defs>
+        <linearGradient id="hair" x2="1" y2="1">
+          <stop stop-color="#526eae"/>
+          <stop offset=".5" stop-color="#101b38"/>
+          <stop offset="1" stop-color="#030814"/>
+        </linearGradient>
+        <linearGradient id="coat" x2="1" y2="1">
+          <stop stop-color="#193d68"/>
+          <stop offset="1" stop-color="#050c1a"/>
+        </linearGradient>
+        <radialGradient id="glow">
+          <stop stop-color="#8cf4ff"/>
+          <stop offset="1" stop-color="#168cff"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="150" cy="158" r="125"
+        fill="#102c4d" stroke="#238fdb"
+        stroke-width="2" opacity=".7"/>
+      <circle cx="150" cy="158" r="115"
+        fill="none" stroke="#49dfff"
+        stroke-dasharray="5 9" stroke-width="2"/>
+
+      <!-- Body -->
+      <path d="M42 340 Q48 245 112 220 L190 220
+        Q258 242 267 340Z" fill="url(#coat)"
+        stroke="#347cb8" stroke-width="2"/>
+      <path d="M115 220 L150 286 L184 220"
+        fill="#0b162a" stroke="#42cfff" stroke-width="2"/>
+      <path d="M125 252 L150 275 L175 252"
+        fill="none" stroke="#168cff" stroke-width="3"/>
+
+      <!-- Neck -->
+      <path d="M120 190 L119 229 Q150 252 181 229
+        L179 190Z" fill="#dba8a0"/>
+
+      <!-- Face -->
+      <path d="M88 106 Q91 52 150 52
+        Q212 53 212 115 L203 177
+        Q192 218 150 224 Q107 218 96 177Z"
+        fill="#f0c3b2"/>
+
+      <!-- Ears -->
+      <ellipse cx="91" cy="149" rx="12" ry="20" fill="#dfa99c"/>
+      <ellipse cx="209" cy="149" rx="12" ry="20" fill="#dfa99c"/>
+
+      <!-- Hair silhouette -->
+      <path d="M83 153 Q62 83 94 53
+        Q77 29 117 34 Q130 2 159 27
+        Q190 4 198 42 Q238 35 225 91
+        Q242 117 216 157 L205 118
+        Q186 135 180 94 Q161 127 146 91
+        Q119 125 105 101 L98 169Z"
+        fill="url(#hair)" stroke="#466baf" stroke-width="2"/>
+
+      <!-- Eyes -->
+      <path d="M105 143 Q124 128 140 145
+        Q125 165 108 151Z" fill="#fff"/>
+      <path d="M161 145 Q180 128 196 143
+        Q193 162 171 153Z" fill="#fff"/>
+      <ellipse cx="124" cy="147" rx="8" ry="9" fill="url(#glow)"/>
+      <ellipse cx="180" cy="147" rx="8" ry="9" fill="url(#glow)"/>
+      <circle cx="124" cy="147" r="3" fill="#06172d"/>
+      <circle cx="180" cy="147" r="3" fill="#06172d"/>
+
+      <!-- Eyebrows -->
+      <path d="M106 132 Q124 121 140 133
+        M164 133 Q182 121 199 132"
+        fill="none" stroke="#17233d" stroke-width="4"/>
+
+      <!-- Nose and mouth -->
+      <path d="M149 151 L145 171 L153 172"
+        fill="none" stroke="#bd8d83" stroke-width="2"/>
+      <path d="M137 190 Q150 198 164 190"
+        fill="none" stroke="#9e5665" stroke-width="2.5"
+        stroke-linecap="round"/>
+
+      <!-- Hair highlights -->
+      <path d="M94 82 Q114 44 137 42
+        M157 45 Q180 29 198 66
+        M105 98 Q123 77 132 69"
+        fill="none" stroke="#72c9ff"
+        stroke-width="3" stroke-linecap="round"/>
+
+      <!-- Headset -->
+      <path d="M82 145 Q67 62 148 51
+        Q231 52 218 146"
+        fill="none" stroke="#49dfff" stroke-width="4"/>
+      <circle cx="85" cy="151" r="9" fill="#143e69"
+        stroke="#49dfff" stroke-width="3"/>
+      <circle cx="215" cy="151" r="9" fill="#143e69"
+        stroke="#49dfff" stroke-width="3"/>
+
+      <!-- Jacket details -->
+      <path d="M65 286 L96 256 L113 340
+        M235 286 L204 256 L188 340"
+        fill="none" stroke="#40cfff" stroke-width="3"/>
+      <circle cx="150" cy="309" r="10"
+        fill="#103b62" stroke="#49dfff" stroke-width="3"/>
+      <circle cx="150" cy="309" r="4" fill="#49dfff"/>
+    </svg>
+  </div>
+
+  <h2>JARVIS</h2>
+  <p>Your Anime AI Companion</p>
+  <div class="reaction" id="reaction">✦ Ready to assist, Sir</div>
+
+  <div class="info">
+    <span>🧠 AI: Demo</span>
+    <span>🎙️ Voice: Ready</span>
+    <span>💙 Character: Online</span>
+  </div>
+</section>
+
+<section class="chat-panel">
+  <div class="chat-heading">
+    <h2>Conversation</h2>
+    <small>JARVIS v2.0</small>
+  </div>
+
+  <div id="chat" aria-live="polite">
+    <div class="message bot">
+      <div class="bubble">
+        Hello, Sir! I am JARVIS.
+        Your personal AI companion.
+        How may I assist you?
+      </div>
+    </div>
+  </div>
+
+  <div class="composer">
+    <button id="mic" aria-label="Voice input">🎙️</button>
+    <input id="input" placeholder="Talk to JARVIS..."
+      autocomplete="off">
+    <button class="send" id="send">➤</button>
+  </div>
+
+  <div class="tools">
+    <button id="voice">🔊 Voice ON</button>
+    <button id="new">＋ New Chat</button>
+    <button id="clear">⌫ Clear</button>
+  </div>
+</section>
+</main>
+
+<footer>JARVIS AI • ANIME ASSISTANT • VERSION 2.0</footer>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const character = document.getElementById("character");
+const reaction = document.getElementById("reaction");
+
+let voiceOn = true;
+
+function state(name, text) {
+  character.className = "character " + name;
+  reaction.textContent = text;
+}
+
+function addMessage(text, sender) {
+  const row = document.createElement("div");
+  row.className = "message " + sender;
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+
+  row.appendChild(bubble);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+
+  localStorage.setItem("jarvisChat", chat.innerHTML);
+}
+
+function speak(text) {
+  if (!voiceOn || !("speechSynthesis" in window)) {
+    state("", "✦ Ready to assist, Sir");
+    return;
+  }
+
+  speechSynthesis.cancel();
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-IN";
+  speech.rate = 0.95;
+
+  speech.onstart = () =>
+    state("talking", "✦ JARVIS is speaking...");
+  speech.onend = () =>
+    state("", "✦ Ready to assist, Sir");
+
+  speechSynthesis.speak(speech);
+}
+
+function respond(message) {
+  state("thinking", "✦ Thinking...");
+
+  setTimeout(() => {
+    const q = message.toLowerCase();
+    let answer;
+
+    if (/hello|^hi\b/.test(q)) {
+      answer = "Hello, Sir! Great to hear from you.";
+    } else if (q.includes("your name")) {
+      answer = "I am JARVIS, your anime AI companion.";
+    } else if (q.includes("who are you")) {
+      answer = "I am JARVIS AI, your personal virtual assistant.";
+    } else if (q.includes("time")) {
+      answer = "The current time is " +
+        new Date().toLocaleTimeString("en-IN");
+    } else if (q.includes("date")) {
+      answer = "Today's date is " +
+        new Date().toLocaleDateString("en-IN");
+    } else {
+      answer = "Sir, my real AI brain is not connected yet. We will connect it securely in the next stage.";
+    }
+
+    addMessage(answer, "bot");
+    speak(answer);
+  }, 650);
+}
+
+function send() {
+  const value = input.value.trim();
+  if (!value) return;
+
+  addMessage(value, "user");
+  input.value = "";
+  respond(value);
+}
+
+document.getElementById("send").onclick = send;
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") send();
+});
+
+document.getElementById("voice").onclick = () => {
+  voiceOn = !voiceOn;
+  document.getElementById("voice").textContent =
+    voiceOn ? "🔊 Voice ON" : "🔇 Voice OFF";
+
+  if (!voiceOn && "speechSynthesis" in window)
+    speechSynthesis.cancel();
+};
+
+document.getElementById("new").onclick = () => {
+  chat.innerHTML = "";
+  addMessage("A new conversation has started, Sir.", "bot");
+  state("", "✦ Ready for a new conversation");
+};
+
+document.getElementById("clear").onclick = () => {
+  chat.innerHTML = "";
+  localStorage.removeItem("jarvisChat");
+  addMessage("Chat cleared. Ready, Sir!", "bot");
+};
+
+const Recognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (Recognition) {
+  const recognition = new Recognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  document.getElementById("mic").onclick = () => {
+    try {
+      state("listening", "🎙 Listening to you...");
+      recognition.start();
+    } catch (error) {
+      state("", "✦ Please try again");
+    }
+  };
+
+  recognition.onresult = e => {
+    input.value = e.results[0][0].transcript;
+    send();
+  };
+
+  recognition.onend = () =>
+    state("", "✦ Ready to assist, Sir");
+
+  recognition.onerror = () =>
+    state("", "✦ Microphone unavailable");
+} else {
+  document.getElementById("mic").onclick = () =>
+    alert("Voice input is not supported in this browser.");
+}
+
+const saved = localStorage.getItem("jarvisChat");
+if (saved) chat.innerHTML = saved;
+</script>
+</body>
+</html>
