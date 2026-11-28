@@ -127,6 +127,52 @@ footer{text-align:center;color:#718ba6;font-size:10px;padding:20px}
   #chat{min-height:220px;max-height:330px}
   .app{padding:11px}
 }
+  /* JARVIS CHARACTER ANIMATIONS */
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eyeBlink 4s infinite;
+}
+
+@keyframes eyeBlink {
+  0%, 45%, 49%, 100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.08);
+  }
+}
+
+.mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.character.talking .mouth {
+  animation: mouthTalk 0.22s infinite alternate;
+}
+
+@keyframes mouthTalk {
+  from {
+    transform: scaleY(0.5);
+  }
+  to {
+    transform: scaleY(2.5);
+  }
+}
+
+.character.listening {
+  filter: drop-shadow(0 0 16px #49dfff);
+}
+
+.character.thinking {
+  filter: drop-shadow(0 0 12px #367cff);
+}
+
+.character.talking {
+  filter: drop-shadow(0 0 18px #49dfff);
+  }
 </style>
 </head>
 
