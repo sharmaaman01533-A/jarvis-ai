@@ -393,34 +393,64 @@ function speak(text) {
 }
 
 function respond(message) {
-  state("thinking", "✦ Thinking...");
+  state("thinking", "✦ JARVIS is thinking...");
 
   setTimeout(() => {
-    const q = message.toLowerCase();
-    let answer;
+    const q = String(message).toLowerCase().trim();
+    let answer = "";
 
-    if (/hello|^hi\b/.test(q)) {
-      answer = "Hello, Sir! Great to hear from you.";
-    } else if (q.includes("your name")) {
-      answer = "I am JARVIS, your anime AI companion.";
-    } else if (q.includes("who are you")) {
-      answer = "I am JARVIS AI, your personal virtual assistant.";
-    } else if (q.includes("time")) {
+    const now = new Date();
+
+    if (/hello|hi\b|hey|namaste|नमस्ते/.test(q)) {
+      answer = "Hello Sir! JARVIS is online and ready to assist you.";
+    }
+    else if (q.includes("your name") || q.includes("who are you")) {
+      answer = "I am JARVIS, your personal anime AI assistant.";
+    }
+    else if (q.includes("time")) {
       answer = "The current time is " +
-        new Date().toLocaleTimeString("en-IN");
-    } else if (q.includes("date")) {
+        now.toLocaleTimeString("en-IN");
+    }
+    else if (q.includes("date") || q.includes("today")) {
       answer = "Today's date is " +
-        new Date().toLocaleDateString("en-IN");
-    } else {
-      answer = "Sir, my real AI brain is not connected yet. We will connect it securely in the next stage.";
+        now.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+    }
+    else if (q.includes("day")) {
+      answer = "Today is " +
+        now.toLocaleDateString("en-IN", {
+          weekday: "long"
+        });
+    }
+    else if (q.includes("how are you")) {
+      answer = "I am functioning perfectly, Sir. How can I help you?";
+    }
+    else if (q.includes("thank")) {
+      answer = "You are welcome, Sir. Always ready to assist.";
+    }
+    else if (q.includes("what can you do") || q.includes("help")) {
+      answer = "I can greet you, tell the time and date, respond to basic commands and speak replies. More features are being developed.";
+    }
+    else if (q.includes("creator") || q.includes("who made you")) {
+      answer = "I am your JARVIS project, created to become your personal assistant.";
+    }
+    else if (q.includes("your status")) {
+      answer = "All local JARVIS systems are running. Online AI is not connected yet.";
+    }
+    else {
+      answer = "I understand your message, Sir, but I don't have an answer for that yet. My AI connection is not active.";
     }
 
     addMessage(answer, "bot");
     speak(answer);
-  }, 650);
+
+  }, 500);
 }
 
-function send() {
+
   const value = input.value.trim();
   if (!value) return;
 
