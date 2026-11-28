@@ -445,6 +445,13 @@ if (Recognition) {
 
 const saved = localStorage.getItem("jarvisChat");
 if (saved) chat.innerHTML = saved;
+  if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("JARVIS offline support ready"))
+      .catch(error => console.error(error));
+  });
+  }
 </script>
 </body>
 </html>
