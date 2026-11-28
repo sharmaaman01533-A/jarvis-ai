@@ -1,0 +1,12 @@
+
+{
+  "name": "JARVIS AI",
+  "short_name": "JARVIS",
+  "description": "Your personal anime AI assistant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070d19",
+  "theme_color": "#070d19"
+}
